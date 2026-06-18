@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" width="100%" height="100%">
+  <defs>
+    <!-- Metallic Gold Gradient -->
+    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C5A059" />
+      <stop offset="25%" stop-color="#F2D088" />
+      <stop offset="50%" stop-color="#D4AF37" />
+      <stop offset="75%" stop-color="#F9E4B7" />
+      <stop offset="100%" stop-color="#A67C33" />
+    </linearGradient>
+    
+    <!-- Gold Glow Filter -->
+    <filter id="goldGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <g transform="translate(0, 10)">
+    <!-- Central Arched 'A' and Skyline Buildings -->
+    <g transform="translate(300, 75) scale(1.15)">
+      <!-- Left Building Outline -->
+      <path d="M -60,10 L -60,-10 L -45,-10 L -45,-30 L -30,-30 L -30,10 Z" fill="url(#goldGradient)" opacity="0.85"/>
+      <rect x="-55" y="-5" width="4" height="4" fill="#030C16" />
+      <rect x="-40" y="-25" width="4" height="4" fill="#030C16" />
+      <rect x="-40" y="-15" width="4" height="4" fill="#030C16" />
+      
+      <!-- Right Building Outline -->
+      <path d="M 30,10 L 30,-25 L 45,-25 L 45,-15 L 55,-15 L 55,10 Z" fill="url(#goldGradient)" opacity="0.85"/>
+      <rect x="35" y="-20" width="4" height="4" fill="#030C16" />
+      <rect x="35" y="-10" width="4" height="4" fill="#030C16" />
+      <rect x="48" y="-10" width="4" height="4" fill="#030C16" />
+
+      <!-- Center Tall Building Behind Arch -->
+      <path d="M -20,10 L -20,-50 L 20,-50 L 20,10 Z" fill="url(#goldGradient)" opacity="0.95"/>
+      <line x1="-10" y1="-40" x2="-10" y2="5" stroke="#030C16" stroke-width="2" />
+      <line x1="0" y1="-40" x2="0" y2="5" stroke="#030C16" stroke-width="2" />
+      <line x1="10" y1="-40" x2="10" y2="5" stroke="#030C16" stroke-width="2" />
+      <line x1="-20" y1="-30" x2="20" y2="-30" stroke="#030C16" stroke-width="2" />
+      <line x1="-20" y1="-15" x2="20" y2="-15" stroke="#030C16" stroke-width="2" />
+      <line x1="-20" y1="0" x2="20" y2="0" stroke="#030C16" stroke-width="2" />
+      
+      <!-- Iconic Arch forming the 'A' -->
+      <!-- Thick Arch -->
+      <path d="M -75,20 C -45,-35 45,-35 75,20 C 60,20 45,12 30,5 C 0,-10 -0,-10 -30,5 C -45,12 -60,20 -75,20 Z" fill="url(#goldGradient)" filter="url(#goldGlow)" />
+      
+      <!-- A Crossbar (Golden Beam) -->
+      <path d="M -35,5 L 35,5 L 30,-2 L -30,-2 Z" fill="url(#goldGradient)" />
+    </g>
+
+    <!-- Main Typography: ASHRA ARCHITECTS -->
+    <text x="300" y="165" 
+          font-family="'Cinzel', 'Times New Roman', serif" 
+          font-size="36" 
+          font-weight="bold" 
+          letter-spacing="6" 
+          fill="url(#goldGradient)" 
+          text-anchor="middle"
+          filter="url(#goldGlow)">
+      ASHRA ARCHITECTS
+    </text>
+
+    <!-- Sub Typography: CONSTRUCTION & INTERIORS -->
+    <text x="300" y="195" 
+          font-family="'Montserrat', 'Helvetica', 'Arial', sans-serif" 
+          font-size="12" 
+          font-weight="600" 
+          letter-spacing="8" 
+          fill="#E8ECF2" 
+          text-anchor="middle"
+          opacity="0.9">
+      CONSTRUCTION &amp; INTERIORS
+    </text>
+    
+    <!-- Accent Line below subtitle -->
+    <g transform="translate(300, 212)">
+      <!-- Left side Line with Diamond arrow -->
+      <line x1="-150" y1="0" x2="-20" y2="0" stroke="url(#goldGradient)" stroke-width="1.5" />
+      <polygon points="-20,-3 -15,0 -20,3 -25,0" fill="url(#goldGradient)" />
+      
+      <!-- Center Diamond -->
+      <polygon points="0,-4 4,0 0,4 -4,0" fill="url(#goldGradient)" />
+      
+      <!-- Right side Line with Diamond arrow -->
+      <line x1="20" y1="0" x2="150" y2="0" stroke="url(#goldGradient)" stroke-width="1.5" />
+      <polygon points="20,-3 25,0 20,3 15,0" fill="url(#goldGradient)" />
+    </g>
+  </g>
+</svg>
