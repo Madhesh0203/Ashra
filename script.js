@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================================================
-  // 4. INFINITE SLIDER CAROUSELS (Cloning & Drag-to-Scroll)
+  // 4. INFINITE SLIDER CAROUSELS (Cloning, Drag-to-Scroll & Arrow Nav)
   // ==========================================================================
   function initializeMarquees() {
     const projectTrack = document.getElementById('projects-track');
@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setupInfiniteMarquee(track, wrapperClass) {
     if (!track) return;
-    
+
     // 1. Clone cards to create a seamless infinite loop
     const cards = Array.from(track.children);
     cards.forEach(card => {
@@ -148,9 +148,77 @@ document.addEventListener('DOMContentLoaded', () => {
       track.appendChild(clone);
     });
 
-    // Add CSS class to trigger keyframe scrolling
     const wrapper = track.parentElement;
+
+    // Card width + gap step
+    const CARD_WIDTH  = 380;
+    const CARD_GAP    = 30;
+    const CARD_STEP   = CARD_WIDTH + CARD_GAP;
+
+    // Track current manual offset (used when animation is paused for arrows)
+    let manualOffset = 0;
+    let isManualMode = false;
+    let resumeTimer  = null;
+
+    // --- Helper: start CSS infinite marquee ---
+    function startAutoScroll() {
+      track.style.transition = 'none';
+      track.style.transform  = '';
+      track.style.animation  = '';
+      wrapper.classList.add('slider-animated');
+      isManualMode = false;
+    }
+
+    // --- Helper: freeze position & switch to manual mode ---
+    function enterManualMode() {
+      if (isManualMode) return; // already frozen
+
+      // Read current CSS-animated position
+      const style  = window.getComputedStyle(track);
+      const matrix = new WebKitCSSMatrix(style.transform);
+      manualOffset = matrix.m41;
+
+      // Freeze the track in place
+      wrapper.classList.remove('slider-animated');
+      track.style.animation  = 'none';
+      track.style.transition = 'none';
+      track.style.transform  = `translate3d(${manualOffset}px, 0, 0)`;
+      isManualMode = true;
+    }
+
+    // --- Helper: apply a smooth slide step ---
+    function slideBy(direction) { // direction: -1 = left (next), +1 = right (prev)
+      enterManualMode();
+
+      manualOffset += direction * CARD_STEP;
+
+      // Wrap around bounds so we never run out of cards
+      const halfWidth = track.scrollWidth / 2;
+      if (manualOffset > 0)          manualOffset = -halfWidth + CARD_STEP;
+      if (manualOffset < -halfWidth) manualOffset = 0;
+
+      // Enable smooth transition for this move only
+      track.style.transition = 'transform 0.55s cubic-bezier(0.16, 1, 0.3, 1)';
+      track.style.transform  = `translate3d(${manualOffset}px, 0, 0)`;
+
+      // Reset transition after animation ends, then queue auto-scroll resume
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        track.style.transition = 'none';
+        // Auto-resume marquee after 4 s of inactivity
+        resumeTimer = setTimeout(startAutoScroll, 4000);
+      }, 560);
+    }
+
+    // Add CSS class to trigger keyframe scrolling
     wrapper.classList.add('slider-animated');
+
+    // --- Arrow button wiring ---
+    const prevBtn = document.getElementById('slider-prev');
+    const nextBtn = document.getElementById('slider-next');
+
+    if (prevBtn) prevBtn.addEventListener('click', () => slideBy(+1)); // slide right (show prev)
+    if (nextBtn) nextBtn.addEventListener('click', () => slideBy(-1)); // slide left  (show next)
 
     // 2. Drag to Scroll handling for touch/mouse
     let isDown = false;
@@ -161,12 +229,12 @@ document.addEventListener('DOMContentLoaded', () => {
     wrapper.addEventListener('mousedown', (e) => {
       isDown = true;
       wrapper.classList.remove('slider-animated'); // Stop CSS animation during drag
-      
+
       // Calculate current horizontal shift
       const style = window.getComputedStyle(track);
       const matrix = new WebKitCSSMatrix(style.transform);
       originalTransform = matrix.m41;
-      
+
       startX = e.pageX - wrapper.offsetLeft;
       scrollLeft = originalTransform;
       track.style.transform = `translate3d(${originalTransform}px, 0px, 0px)`;
@@ -193,12 +261,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const x = e.pageX - wrapper.offsetLeft;
       const walk = (x - startX) * 1.5; // Scroll speed factor
       let newTransform = scrollLeft + walk;
-      
+
       // Bound the scrolling limits
       const trackWidth = track.scrollWidth / 2;
       if (newTransform > 0) newTransform = -trackWidth;
       if (newTransform < -trackWidth) newTransform = 0;
-      
+
       track.style.transform = `translate3d(${newTransform}px, 0px, 0px)`;
     });
 
@@ -240,6 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
     track.style.animation = '';
     wrapper.classList.add('slider-animated');
   }
+
 
   // ==========================================================================
   // 5. STAGES TIMELINE PROGRESS TRIGGER
@@ -408,30 +477,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Open Modal triggers
-  document.querySelectorAll('.project-card').forEach(card => {
-    card.addEventListener('click', function(e) {
-      // Don't open if clicked button is an internal link or action
-      // But we want the whole card to be interactive, so triggers on card click
-      const projectId = this.getAttribute('data-project');
-      const data = projectsData[projectId];
-      
-      if (data) {
-        modalMainImg.src = data.img;
-        modalTag.innerText = data.tag;
-        modalTitle.innerText = data.title;
-        modalLoc.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${data.loc}`;
-        modalSpecArea.innerText = data.area;
-        modalSpecTime.innerText = data.time;
-        modalSpecStyle.innerText = data.style;
-        modalSpecStatus.innerText = data.status;
-        modalDescText.innerText = data.desc;
+  // Shared function — called by original cards AND clones
+  function openProjectModal(projectId) {
+    const data = projectsData[projectId];
+    if (!data) return;
 
-        modal.classList.add('active');
-        document.body.classList.add('no-scroll');
+    modalMainImg.src = data.img;
+    modalTag.innerText = data.tag;
+    modalTitle.innerText = data.title;
+    modalLoc.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${data.loc}`;
+    modalSpecArea.innerText = data.area;
+    modalSpecTime.innerText = data.time;
+    modalSpecStyle.innerText = data.style;
+    modalSpecStatus.innerText = data.status;
+    modalDescText.innerText = data.desc;
+
+    modal.classList.add('active');
+    document.body.classList.add('no-scroll');
+  }
+
+  // Use event delegation on the slider wrapper to catch both original and cloned cards
+  const projectsSection = document.getElementById('projects');
+  if (projectsSection) {
+    projectsSection.addEventListener('click', (e) => {
+      const card = e.target.closest('.project-card');
+      if (card) {
+        openProjectModal(card.getAttribute('data-project'));
       }
     });
-  });
+  }
 
   // Close Modal
   modalClose.addEventListener('click', closeModal);

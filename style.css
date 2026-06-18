@@ -792,6 +792,58 @@ img {
    CAROUSEL PROJECT SLIDERS
    ========================================================================== */
 
+/* Navigation arrows wrapper — positioned relative to the section */
+.project-slider-nav {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  padding: 0 18px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Individual arrow buttons */
+.slider-arrow {
+  pointer-events: all;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold-primary);
+  background: rgba(3, 12, 22, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--gold-primary);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-smooth);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), var(--gold-glow);
+  flex-shrink: 0;
+}
+
+.slider-arrow:hover {
+  background: var(--gold-gradient);
+  color: var(--bg-primary);
+  border-color: transparent;
+  transform: scale(1.1);
+  box-shadow: 0 8px 30px rgba(212, 175, 55, 0.45);
+}
+
+.slider-arrow:active {
+  transform: scale(0.96);
+}
+
+/* Container that holds both the nav and the slider track — needs position: relative */
+#projects .container-fluid {
+  position: relative;
+}
+
 .slider-wrapper {
   overflow: hidden;
   width: 100%;
@@ -809,11 +861,13 @@ img {
   gap: 30px;
   width: max-content;
   will-change: transform;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Slider Continuous Animation Class */
 .slider-animated .slider-track {
   animation: scroll-left 45s linear infinite;
+  transition: none; /* don't interfere with keyframe */
 }
 
 /* Fast slide duration for finished portfolio */
